@@ -202,6 +202,6 @@ notebooks/      Jupyter notebooks
 - **New indicator from an existing source:** add it to `INDICATORS` in `etl/config.py`, then run
   the extract and the import again.
 - **New source:** add it to `SOURCES` in `etl/config.py`, write `etl/extract_<source>.py` and
-  `etl/transform_<source>.py`, register the extractor in `_DOWNLOADERS` in `etl/extract.py` and
+  `etl/transform_<source>.py`, register the extractor in `DOWNLOADERS` in `etl/extract.py` and
   its raw file name in `_RAW_FILES` in `etl/import_runner.py`, and add an
   `etl/import_<source>.py` script like the existing ones.
