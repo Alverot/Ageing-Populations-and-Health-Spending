@@ -5,22 +5,17 @@ Needs the country table: run python -m etl.import_worldbank first.
     python -m etl.import_who
 """
 
-from sqlalchemy.orm import Session
-
-from app.database import engine
-from etl.import_common import exit_on_failure, import_source, known_countries, setup_logging
+from etl.import_runner import import_for_loaded_countries, report_and_exit_on_failure, setup_logging
+from etl.step_result import StepResult
 from etl.transform_who import transform_who_file
 
+SOURCE_KEY = "who"
 
-def main() -> None:
-    setup_logging()
-    with Session(engine) as session:
-        valid_iso3 = known_countries(session)
-        if not valid_iso3:
-            raise SystemExit("the country table is empty; run python -m etl.import_worldbank first")
-        failed = import_source(session, "who", transform_who_file, valid_iso3)
-    exit_on_failure(failed)
+
+def import_all() -> list[StepResult]:
+    return import_for_loaded_countries(SOURCE_KEY, transform_who_file)
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    report_and_exit_on_failure(import_all())
