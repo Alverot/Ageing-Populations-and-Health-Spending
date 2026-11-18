@@ -60,11 +60,24 @@
             {% endfor %}
         </select>
     </div>
-    <div class="grid">
-        <input type="number" name="year_from" placeholder="From year" aria-label="From year"
-               value="{{ criteria.year_from if criteria.year_from is not none else '' }}">
-        <input type="number" name="year_to" placeholder="To year" aria-label="To year"
-               value="{{ criteria.year_to if criteria.year_to is not none else '' }}">
+    <div class="grid year-row">
+        {# Only the years that have data; without a filter, the whole range is selected. #}
+        {% set year_from = criteria.year_from if criteria.year_from is not none else options.years|first %}
+        {% set year_to = criteria.year_to if criteria.year_to is not none else options.years|last %}
+        <label>From year
+            <select name="year_from">
+                {% for year in options.years %}
+                <option value="{{ year }}" {% if year == year_from %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>To year
+            <select name="year_to">
+                {% for year in options.years %}
+                <option value="{{ year }}" {% if year == year_to %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+        </label>
         <button type="submit">Apply filters</button>
     </div>
 </form>

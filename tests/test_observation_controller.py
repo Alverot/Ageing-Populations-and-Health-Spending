@@ -54,7 +54,7 @@ def test_filters_narrow_rows_and_stay_selected(client: TestClient) -> None:
     assert "3 rows · page 1 of 1" in html
     assert '<option value="ROU" selected>Romania</option>' in html
     assert '<option value="WHOSIS_000001" selected>' in html
-    assert 'value="2015"' in html
+    assert '<option value="2015" selected>2015</option>' in html
     assert "Kenya (KEN)" not in html
 
 
@@ -177,3 +177,20 @@ def test_unknown_sort_column_is_ignored(client: TestClient) -> None:
     assert response.status_code == 200
     assert "9 rows · page 1 of 1" in response.text
     assert "▼" not in response.text
+
+
+def test_year_lists_hold_only_years_with_data_and_default_to_all(client: TestClient) -> None:
+    html = client.get("/").text
+
+    # The seed data has 2000, 2010, 2015 and 2020; no year can be typed in.
+    assert 'type="number"' not in html
+    assert html.count('<option value="2015" >2015</option>') == 2
+    assert '<option value="2000" selected>2000</option>' in html
+    assert '<option value="2020" selected>2020</option>' in html
+    assert "<option value=\"1999\"" not in html
+
+
+def test_reversed_years_are_swapped(client: TestClient) -> None:
+    html = client.get("/", params={"country": "ROU", "year_from": "2020", "year_to": "2011"}).text
+
+    assert "4 rows · page 1 of 1" in html

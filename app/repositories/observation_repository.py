@@ -84,6 +84,11 @@ class ObservationRepository:
         )
         return tuple(self._session.scalars(query))
 
+    def list_years(self) -> tuple[int, ...]:
+        """The years that have data, oldest first."""
+        query = select(Observation.year).distinct().order_by(Observation.year)
+        return tuple(self._session.scalars(query))
+
 
 def _matching_observations(criteria: ObservationCriteria) -> Select:
     """Observations joined with their country and indicator, filtered.

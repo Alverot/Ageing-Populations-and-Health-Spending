@@ -204,3 +204,7 @@ def test_sorted_pages_have_no_gaps_or_repeats(repository: ObservationRepository)
     ]
 
     assert [key for page in pages for key in page] == everything
+
+
+def test_years_are_distinct_and_sorted(repository: ObservationRepository) -> None:
+    assert repository.list_years() == (2000, 2010, 2015, 2020)

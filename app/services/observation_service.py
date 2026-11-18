@@ -81,6 +81,7 @@ class ObservationService:
             countries=self._repository.list_countries(),
             indicators=self._repository.list_indicators(),
             regions=self._repository.list_regions(),
+            years=self._repository.list_years(),
             # A fixed list, so it comes from the enum, not from the database.
             sexes=tuple(Sex),
         )

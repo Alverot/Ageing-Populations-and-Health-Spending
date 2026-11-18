@@ -31,12 +31,16 @@ def observation_criteria(
     sex: str | None = None,
 ) -> ObservationCriteria:
     """The filter form's query parameters; blank or invalid ones are ignored."""
+    first_year, last_year = to_int_or_none(year_from), to_int_or_none(year_to)
+    # "From 2020 to 2010" is read as 2010 to 2020 instead of an empty table.
+    if first_year is not None and last_year is not None and first_year > last_year:
+        first_year, last_year = last_year, first_year
     return ObservationCriteria(
         country_iso3=blank_to_none(country),
         indicator_code=blank_to_none(indicator),
         region=blank_to_none(region),
-        year_from=to_int_or_none(year_from),
-        year_to=to_int_or_none(year_to),
+        year_from=first_year,
+        year_to=last_year,
         sex=to_enum_or_none(sex, Sex),
     )
 

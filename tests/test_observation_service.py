@@ -63,6 +63,9 @@ class FakeRepository:
     def list_regions(self) -> tuple[str, ...]:
         return ("Europe & Central Asia",)
 
+    def list_years(self) -> tuple[int, ...]:
+        return (2000, 2001)
+
 
 def _service(total_items: int, page_size: int = 4) -> tuple[ObservationService, FakeRepository]:
     repository = FakeRepository(total_items)
@@ -126,6 +129,7 @@ def test_filter_options_come_from_the_repository() -> None:
         countries=(Option("ROU", "Romania"),),
         indicators=(Option("WHOSIS_000001", "Life expectancy at birth"),),
         regions=("Europe & Central Asia",),
+        years=(2000, 2001),
         sexes=(Sex.BOTH, Sex.MALE, Sex.FEMALE),
     )
 

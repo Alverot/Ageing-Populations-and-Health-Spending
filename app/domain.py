@@ -75,4 +75,5 @@ class FilterOptions:
     countries: tuple[Option, ...]
     indicators: tuple[Option, ...]
     regions: tuple[str, ...]
+    years: tuple[int, ...]
     sexes: tuple[Sex, ...]
