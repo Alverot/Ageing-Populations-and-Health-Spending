@@ -1,4 +1,17 @@
 {% extends "base.html" %}
+
+{# A column header that sorts the table; the arrow shows the current order. #}
+{% macro sort_header(field, label) %}
+<th><a href="{{ sort_url(field) }}" class="sort-link">{{ label }}
+    {%- if sort.field == field %} {{ "▼" if sort.descending else "▲" }}{% endif %}</a></th>
+{% endmacro %}
+
+{# One button of the page bar; greyed out when it cannot be used. #}
+{% macro page_button(url, label) %}
+{% if url %}<a href="{{ url }}" role="button" class="outline">{{ label }}</a>
+{% else %}<button class="outline" disabled>{{ label }}</button>{% endif %}
+{% endmacro %}
+
 {% block content %}
 
 <hgroup>
@@ -57,16 +70,19 @@
 </form>
 
 <p>{{ observations.total_items }} rows · page {{ observations.number }} of {{ observations.total_pages }}</p>
+{% if sort.field == "value" and not criteria.indicator_code %}
+<p><small>Tip: choose one indicator to compare values of the same kind (for example GDP per capita).</small></p>
+{% endif %}
 
 <div class="overflow-auto">
 <table class="striped">
     <thead>
         <tr>
-            <th>Country</th>
-            <th>Indicator</th>
-            <th>Year</th>
+            {{ sort_header("country", "Country") }}
+            {{ sort_header("indicator", "Indicator") }}
+            {{ sort_header("year", "Year") }}
             <th>Sex</th>
-            <th>Value</th>
+            {{ sort_header("value", "Value") }}
             <th>Unit</th>
             <th>Outlier</th>
         </tr>
@@ -89,11 +105,16 @@
 </table>
 </div>
 
-<nav>
-    <ul>
-        {% if previous_url %}<li><a href="{{ previous_url }}">Previous</a></li>{% endif %}
-        {% if next_url %}<li><a href="{{ next_url }}">Next</a></li>{% endif %}
-    </ul>
+<nav class="pager" aria-label="Pages">
+    <div>
+        {{ page_button(first_url, "« First") }}
+        {{ page_button(previous_url, "← Previous") }}
+    </div>
+    <span>page {{ observations.number }} of {{ observations.total_pages }}</span>
+    <div>
+        {{ page_button(next_url, "Next →") }}
+        {{ page_button(last_url, "Last »") }}
+    </div>
 </nav>
 
 {% endblock %}

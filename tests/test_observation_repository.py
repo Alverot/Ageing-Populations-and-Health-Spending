@@ -5,7 +5,13 @@ from decimal import Decimal
 import pytest
 from sqlalchemy.orm import Session
 
-from app.domain import ObservationCriteria, ObservationListItem, Option
+from app.domain import (
+    ObservationCriteria,
+    ObservationListItem,
+    ObservationSort,
+    Option,
+    SortField,
+)
 from app.models import Sex
 from app.repositories.observation_repository import ObservationRepository
 
@@ -148,3 +154,53 @@ def test_sex_filter_returns_only_rows_of_that_sex(
     assert len(items) == expected_count
     assert repository.count(criteria) == expected_count
     assert {item.sex for item in items} == {sex}
+
+
+def _sorted(repository: ObservationRepository, field: SortField, descending: bool) -> list:
+    sort = ObservationSort(field=field, descending=descending)
+    return repository.find(ALL, limit=100, offset=0, sort=sort)
+
+
+def test_sort_by_value_puts_missing_values_last(repository: ObservationRepository) -> None:
+    criteria = ObservationCriteria(indicator_code="NY.GDP.PCAP.CD")
+    for descending, expected in [
+        (True, [Decimal("36000.0000"), Decimal("13000.0000"), None]),
+        (False, [Decimal("13000.0000"), Decimal("36000.0000"), None]),
+    ]:
+        sort = ObservationSort(field=SortField.VALUE, descending=descending)
+        items = repository.find(criteria, limit=100, offset=0, sort=sort)
+        assert [item.value for item in items] == expected
+
+
+@pytest.mark.parametrize(
+    ("field", "descending", "first", "last"),
+    [
+        (SortField.COUNTRY, False, "FRA", "ROU"),
+        (SortField.COUNTRY, True, "ROU", "FRA"),
+        (SortField.YEAR, True, 2020, 2000),
+        (SortField.YEAR, False, 2000, 2020),
+    ],
+)
+def test_sort_by_column(
+    repository: ObservationRepository,
+    field: SortField,
+    descending: bool,
+    first: object,
+    last: object,
+) -> None:
+    items = _sorted(repository, field, descending)
+    attribute = "country_iso3" if field is SortField.COUNTRY else "year"
+
+    assert getattr(items[0], attribute) == first
+    assert getattr(items[-1], attribute) == last
+
+
+def test_sorted_pages_have_no_gaps_or_repeats(repository: ObservationRepository) -> None:
+    sort = ObservationSort(field=SortField.YEAR, descending=True)
+    everything = _keys(repository.find(ALL, limit=100, offset=0, sort=sort))
+
+    pages = [
+        _keys(repository.find(ALL, limit=4, offset=offset, sort=sort)) for offset in (0, 4, 8)
+    ]
+
+    assert [key for page in pages for key in page] == everything

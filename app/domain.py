@@ -7,6 +7,7 @@ so no layer can change what another layer sent it.
 
 from dataclasses import dataclass
 from decimal import Decimal
+from enum import StrEnum
 
 from app.models import Sex
 
@@ -21,6 +22,24 @@ class ObservationCriteria:
     year_from: int | None = None
     year_to: int | None = None
     sex: Sex | None = None
+
+
+class SortField(StrEnum):
+    """The columns of the observations list that can be sorted."""
+
+    COUNTRY = "country"
+    INDICATOR = "indicator"
+    YEAR = "year"
+    VALUE = "value"
+
+
+@dataclass(frozen=True)
+class ObservationSort:
+    """How to order the observations; no field means the default order
+    (country, newest year first, indicator, sex)."""
+
+    field: SortField | None = None
+    descending: bool = False
 
 
 @dataclass(frozen=True)

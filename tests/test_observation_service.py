@@ -4,7 +4,14 @@ from decimal import Decimal
 
 import pytest
 
-from app.domain import FilterOptions, ObservationCriteria, ObservationListItem, Option
+from app.domain import (
+    FilterOptions,
+    ObservationCriteria,
+    ObservationListItem,
+    ObservationSort,
+    Option,
+    SortField,
+)
 from app.models import Sex
 from app.services.observation_service import ObservationPage, ObservationService
 
@@ -30,11 +37,18 @@ class FakeRepository:
     def __init__(self, total_items: int) -> None:
         self.items = [_item(2000 + index) for index in range(total_items)]
         self.find_calls: list[tuple[ObservationCriteria, int, int]] = []
+        self.sorts: list[ObservationSort] = []
 
     def find(
-        self, criteria: ObservationCriteria, *, limit: int, offset: int
+        self,
+        criteria: ObservationCriteria,
+        *,
+        limit: int,
+        offset: int,
+        sort: ObservationSort = ObservationSort(),
     ) -> list[ObservationListItem]:
         self.find_calls.append((criteria, limit, offset))
+        self.sorts.append(sort)
         return self.items[offset : offset + limit]
 
     def count(self, criteria: ObservationCriteria) -> int:
@@ -124,3 +138,21 @@ def test_sex_filter_is_passed_to_the_repository() -> None:
     service.get_page(criteria, 1)
 
     assert repository.find_calls == [(criteria, 4, 0)]
+
+
+def test_sort_order_is_passed_to_the_repository() -> None:
+    service, repository = _service(total_items=9)
+    sort = ObservationSort(field=SortField.VALUE, descending=True)
+
+    service.get_page(ObservationCriteria(), 2, sort)
+
+    assert repository.sorts == [sort]
+    assert repository.find_calls == [(ObservationCriteria(), 4, 4)]
+
+
+def test_default_sort_order_when_none_is_given() -> None:
+    service, repository = _service(total_items=9)
+
+    service.get_page(ObservationCriteria(), 1)
+
+    assert repository.sorts == [ObservationSort()]

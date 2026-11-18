@@ -7,7 +7,13 @@ the transaction belongs to the caller.
 from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.orm import Session
 
-from app.domain import ObservationCriteria, ObservationListItem, Option
+from app.domain import (
+    ObservationCriteria,
+    ObservationListItem,
+    ObservationSort,
+    Option,
+    SortField,
+)
 from app.models import Country, Indicator, Observation, Sex
 
 # Country and year alone have ties (several indicators and sexes per
@@ -22,6 +28,14 @@ _STABLE_ORDER = (
     Observation.observation_id,
 )
 
+# The column behind each sortable field of the list.
+_SORT_COLUMNS = {
+    SortField.COUNTRY: Country.name,
+    SortField.INDICATOR: Indicator.name,
+    SortField.YEAR: Observation.year,
+    SortField.VALUE: Observation.value,
+}
+
 
 class ObservationRepository:
     """Reads observations and the lookup values used to filter them."""
@@ -30,11 +44,16 @@ class ObservationRepository:
         self._session = session
 
     def find(
-        self, criteria: ObservationCriteria, *, limit: int, offset: int
+        self,
+        criteria: ObservationCriteria,
+        *,
+        limit: int,
+        offset: int,
+        sort: ObservationSort = ObservationSort(),
     ) -> list[ObservationListItem]:
         query = (
             _matching_observations(criteria)
-            .order_by(*_STABLE_ORDER)
+            .order_by(*_order_by(sort))
             .limit(limit)
             .offset(offset)
         )
@@ -89,6 +108,16 @@ def _matching_observations(criteria: ObservationCriteria) -> Select:
         .join(Indicator, Observation.indicator_id == Indicator.indicator_id)
         .where(*_conditions(criteria))
     )
+
+
+def _order_by(sort: ObservationSort) -> tuple[ColumnElement, ...]:
+    """The chosen column first, then the stable order to break the ties, so
+    paging stays without gaps or repeats. Missing values always come last."""
+    if sort.field is None:
+        return _STABLE_ORDER
+    column = _SORT_COLUMNS[sort.field]
+    direction = column.desc() if sort.descending else column.asc()
+    return (direction.nulls_last(), *_STABLE_ORDER)
 
 
 def _conditions(criteria: ObservationCriteria) -> list[ColumnElement[bool]]:

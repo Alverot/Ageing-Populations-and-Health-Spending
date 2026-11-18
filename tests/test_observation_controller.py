@@ -99,12 +99,20 @@ def test_pagination_links(
     html = client.get("/", params={"page": page}).text
 
     assert f"9 rows · page {page} of 3" in html
-    assert (">Previous</a>" in html) == has_previous
-    assert (">Next</a>" in html) == has_next
+    # The four buttons are always there, so they never move; the ones that
+    # cannot be used are disabled.
+    assert ('class="outline">« First</a>' in html) == has_previous
+    assert ('class="outline">← Previous</a>' in html) == has_previous
+    assert ('class="outline">Next →</a>' in html) == has_next
+    assert ('class="outline">Last »</a>' in html) == has_next
+    assert ("disabled>« First</button>" in html) != has_previous
+    assert ("disabled>Next →</button>" in html) != has_next
     if has_previous:
+        assert 'href="http://testserver/?page=1"' in html
         assert f'href="http://testserver/?page={page - 1}"' in html
     if has_next:
         assert f'href="http://testserver/?page={page + 1}"' in html
+        assert 'href="http://testserver/?page=3"' in html
 
 
 @pytest.mark.usefixtures("small_pages")
@@ -133,3 +141,39 @@ def test_unknown_sex_code_is_ignored(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert "5 rows · page 1 of 1" in response.text
+
+
+def test_sort_headers_link_to_their_first_order(client: TestClient) -> None:
+    html = client.get("/", params={"country": "ROU"}).text
+
+    # Text columns start from A to Z, numbers start from the highest.
+    assert 'href="http://testserver/?country=ROU&amp;sort=country&amp;order=asc"' in html
+    assert 'href="http://testserver/?country=ROU&amp;sort=indicator&amp;order=asc"' in html
+    assert 'href="http://testserver/?country=ROU&amp;sort=year&amp;order=desc"' in html
+    assert 'href="http://testserver/?country=ROU&amp;sort=value&amp;order=desc"' in html
+
+
+@pytest.mark.usefixtures("small_pages")
+def test_sorted_column_flips_and_restarts_from_page_one(client: TestClient) -> None:
+    html = client.get("/", params={"sort": "value", "order": "desc", "page": 2}).text
+
+    assert "Value ▼" in html
+    assert 'href="http://testserver/?sort=value&amp;order=asc"' in html
+    # Paging keeps the sort order.
+    assert 'href="http://testserver/?sort=value&amp;order=desc&amp;page=3"' in html
+
+
+def test_sort_by_value_shows_highest_first(client: TestClient) -> None:
+    html = client.get(
+        "/", params={"indicator": "WHOSIS_000001", "sort": "value", "order": "desc"}
+    ).text
+
+    assert html.index("<td>82.20</td>") < html.index("<td>61.40</td>")
+
+
+def test_unknown_sort_column_is_ignored(client: TestClient) -> None:
+    response = client.get("/", params={"sort": "nonsense", "order": "desc"})
+
+    assert response.status_code == 200
+    assert "9 rows · page 1 of 1" in response.text
+    assert "▼" not in response.text

@@ -7,7 +7,12 @@ presentation layer decides how to answer the request.
 import math
 from dataclasses import dataclass
 
-from app.domain import FilterOptions, ObservationCriteria, ObservationListItem
+from app.domain import (
+    FilterOptions,
+    ObservationCriteria,
+    ObservationListItem,
+    ObservationSort,
+)
 from app.models import Sex
 from app.repositories.observation_repository import ObservationRepository
 
@@ -47,13 +52,22 @@ class ObservationService:
         self._repository = repository
         self._page_size = page_size
 
-    def get_page(self, criteria: ObservationCriteria, number: int) -> ObservationPage:
-        """Page ``number`` (1-based) of the observations matching ``criteria``."""
+    def get_page(
+        self,
+        criteria: ObservationCriteria,
+        number: int,
+        sort: ObservationSort = ObservationSort(),
+    ) -> ObservationPage:
+        """Page ``number`` (1-based) of the observations matching ``criteria``,
+        in the order given by ``sort``."""
         if number < 1:
             raise ValueError(f"page numbers start at 1, got {number}")
 
         items = self._repository.find(
-            criteria, limit=self._page_size, offset=(number - 1) * self._page_size
+            criteria,
+            limit=self._page_size,
+            offset=(number - 1) * self._page_size,
+            sort=sort,
         )
         return ObservationPage(
             items=items,
