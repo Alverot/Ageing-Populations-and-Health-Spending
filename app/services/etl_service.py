@@ -22,6 +22,9 @@ from etl.extract_worldbank import WorldBankApiError, download_worldbank_countrie
 from etl.import_runner import IMPORT_ERRORS
 from etl.step_result import StepResult
 
+# Re-exported so the controllers only import from the service layer.
+__all__ = ["EtlService", "ExtractJob", "ImportJob", "StepResult"]
+
 logger = logging.getLogger(__name__)
 
 # Failures expected from a download. Anything else is a bug and stops at once

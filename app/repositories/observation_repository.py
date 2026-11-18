@@ -83,6 +83,7 @@ def _matching_observations(criteria: ObservationCriteria) -> Select:
             Observation.year,
             Observation.sex,
             Observation.value,
+            Observation.is_outlier,
         )
         .join(Country, Observation.country_iso3 == Country.iso3)
         .join(Indicator, Observation.indicator_id == Indicator.indicator_id)

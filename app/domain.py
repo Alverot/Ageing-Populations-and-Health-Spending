@@ -36,6 +36,8 @@ class ObservationListItem:
     year: int
     sex: Sex
     value: Decimal | None
+    is_outlier: bool
+    """Flagged by the IQR rule of lab 2; outliers are kept, not dropped."""
 
 
 @dataclass(frozen=True)
