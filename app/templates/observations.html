@@ -40,6 +40,12 @@
             <option value="{{ region }}" {% if region == criteria.region %}selected{% endif %}>{{ region }}</option>
             {% endfor %}
         </select>
+        <select name="sex" aria-label="Sex">
+            <option value="">All sexes</option>
+            {% for sex in options.sexes %}
+            <option value="{{ sex }}" {% if sex == criteria.sex %}selected{% endif %}>{{ sex }}</option>
+            {% endfor %}
+        </select>
     </div>
     <div class="grid">
         <input type="number" name="year_from" placeholder="From year" aria-label="From year"

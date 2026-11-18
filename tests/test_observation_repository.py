@@ -134,3 +134,17 @@ def test_regions_are_distinct_and_skip_missing_ones(
 ) -> None:
     assert repository.list_regions() == ("Europe & Central Asia", "Sub-Saharan Africa")
 
+
+
+@pytest.mark.parametrize(
+    ("sex", "expected_count"), [(Sex.BOTH, 7), (Sex.MALE, 1), (Sex.FEMALE, 1)]
+)
+def test_sex_filter_returns_only_rows_of_that_sex(
+    repository: ObservationRepository, sex: Sex, expected_count: int
+) -> None:
+    criteria = ObservationCriteria(sex=sex)
+    items = repository.find(criteria, limit=100, offset=0)
+
+    assert len(items) == expected_count
+    assert repository.count(criteria) == expected_count
+    assert {item.sex for item in items} == {sex}

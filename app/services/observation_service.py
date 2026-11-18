@@ -8,6 +8,7 @@ import math
 from dataclasses import dataclass
 
 from app.domain import FilterOptions, ObservationCriteria, ObservationListItem
+from app.models import Sex
 from app.repositories.observation_repository import ObservationRepository
 
 DEFAULT_PAGE_SIZE = 50
@@ -66,4 +67,6 @@ class ObservationService:
             countries=self._repository.list_countries(),
             indicators=self._repository.list_indicators(),
             regions=self._repository.list_regions(),
+            # A fixed list, so it comes from the enum, not from the database.
+            sexes=tuple(Sex),
         )

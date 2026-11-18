@@ -112,5 +112,15 @@ def test_filter_options_come_from_the_repository() -> None:
         countries=(Option("ROU", "Romania"),),
         indicators=(Option("WHOSIS_000001", "Life expectancy at birth"),),
         regions=("Europe & Central Asia",),
+        sexes=(Sex.BOTH, Sex.MALE, Sex.FEMALE),
     )
 
+
+
+def test_sex_filter_is_passed_to_the_repository() -> None:
+    service, repository = _service(total_items=9)
+    criteria = ObservationCriteria(country_iso3="ROU", sex=Sex.MALE)
+
+    service.get_page(criteria, 1)
+
+    assert repository.find_calls == [(criteria, 4, 0)]
