@@ -1,22 +1,98 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Ageing Populations and Health Spending{% endblock %}</title>
+    <script>
+        // Apply the saved theme before the page is drawn, so it does not flash light first.
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.dataset.theme = "dark";
+        }
+    </script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
     <style>
+        /* Smaller, denser look. Pico grows the text up to 131% on wide screens; keep it fixed. */
+        :root[data-theme] {
+            --pico-font-size: 87.5%;
+            --pico-spacing: 0.75rem;
+            --pico-form-element-spacing-vertical: 0.45rem;
+            --pico-form-element-spacing-horizontal: 0.75rem;
+            --pico-border-radius: 0.25rem;
+        }
+        /* Light theme: muted navy instead of Pico's bright blue. */
+        :root[data-theme=light] {
+            --pico-primary: #1f4e79;
+            --pico-primary-background: #1f4e79;
+            --pico-primary-border: #1f4e79;
+            --pico-primary-underline: rgba(31, 78, 121, 0.4);
+            --pico-primary-hover: #163a5c;
+            --pico-primary-hover-background: #163a5c;
+            --pico-primary-hover-border: #163a5c;
+            --pico-primary-focus: rgba(31, 78, 121, 0.25);
+            --pico-secondary-background: #5b6b7d;
+            --pico-secondary-border: #5b6b7d;
+            --pico-background-color: #f6f8fa;
+            --pico-table-row-stripped-background-color: #f3f5f8;
+            --card-background: #fff;
+            --card-border: #dde3ea;
+            --table-head-background: #eef2f6;
+        }
+        /* Dark theme: the same navy, lighter so it stays readable on a dark background. */
+        :root[data-theme=dark] {
+            --pico-primary: #7fb0e0;
+            --pico-primary-background: #2d6aa3;
+            --pico-primary-border: #2d6aa3;
+            --pico-primary-underline: rgba(127, 176, 224, 0.4);
+            --pico-primary-hover: #a6c9ec;
+            --pico-primary-hover-background: #3a7bb8;
+            --pico-primary-hover-border: #3a7bb8;
+            --pico-primary-focus: rgba(127, 176, 224, 0.25);
+            --pico-secondary-background: #4a5868;
+            --pico-secondary-border: #4a5868;
+            --pico-background-color: #15191f;
+            --pico-table-row-stripped-background-color: #1b2028;
+            --card-background: #181d24;
+            --card-border: #2c343f;
+            --table-head-background: #212833;
+        }
+        main.container { max-width: 1280px; padding-top: 1.5rem; }
+        h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+        /* The table sits on a card with a tinted header row. */
+        .overflow-auto { background: var(--card-background); border: 1px solid var(--card-border); border-radius: 0.25rem; }
+        table { margin-bottom: 0; font-size: 0.95em; }
+        .overflow-auto + p { margin-top: 1rem; }
+        thead th { background: var(--table-head-background); font-weight: 600; }
+        td { font-variant-numeric: tabular-nums; }
         /* Page bar: the buttons keep the same place on every page. */
-        .pager { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+        .pager { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1rem 0 2rem; }
         .pager div { display: flex; gap: 0.5rem; }
         .pager a[role=button], .pager button { margin: 0; padding: 0.4rem 0.9rem; width: auto; }
         .year-row > button { align-self: end; margin-bottom: calc(var(--pico-spacing) * 1.5); }
         .sort-link { text-decoration: none; white-space: nowrap; }
+        /* Theme button in the top right corner. */
+        #theme-toggle { position: absolute; top: 1rem; right: 1rem; width: auto; margin: 0; padding: 0.3rem 0.7rem; font-size: 0.85rem; }
     </style>
 </head>
 <body>
+    <button id="theme-toggle" class="outline secondary" type="button" onclick="toggleTheme()"></button>
     <main class="container">
         {% block content %}{% endblock %}
     </main>
+    <script>
+        // Switch between light and dark and remember the choice in this browser.
+        const themeButton = document.getElementById("theme-toggle");
+        function showThemeLabel() {
+            const dark = document.documentElement.dataset.theme === "dark";
+            themeButton.textContent = dark ? "☀ Light mode" : "☾ Dark mode";
+        }
+        function toggleTheme() {
+            const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            document.documentElement.dataset.theme = next;
+            localStorage.setItem("theme", next);
+            showThemeLabel();
+        }
+        showThemeLabel();
+    </script>
 </body>
 </html>
